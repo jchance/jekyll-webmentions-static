@@ -151,6 +151,20 @@ Store your token as a [repository secret](https://docs.github.com/en/actions/sec
 
 Because the cache file is in `.gitignore`, each CI build fetches fresh data. To cache across CI runs, add `_webmentions_cache.json` to your Actions cache key. Without CI caching you'll make one API call per build, which is fine for most sites.
 
+### Keeping mentions fresh with a scheduled rebuild
+
+Webmentions only update when your site is rebuilt. If your site doesn't publish frequently, add a `schedule` trigger to your GitHub Pages workflow so mentions stay current automatically:
+
+```yaml
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 */6 * * *'   # rebuild every 6 hours
+```
+
+Adjust the cron interval to taste — daily (`0 0 * * *`) is reasonable for most sites. Each scheduled run fetches any new mentions from Webmention.io and publishes the updated site.
+
 ---
 
 ## Webmention types
@@ -162,6 +176,37 @@ Because the cache file is in `.gitignore`, each CI build fetches fresh data. To 
 | `in-reply-to`   | A reply with content             |
 | `bookmark-of`   | Someone bookmarked it            |
 | `mention-of`    | A generic link mention           |
+
+---
+
+## Styling
+
+The `{% webmentions %}` tag outputs unstyled semantic HTML. All elements use BEM class names:
+
+```css
+/* Outer section */
+.webmentions { }
+
+/* Reaction count pills */
+.webmentions__counts { }
+.webmentions__likes { }
+.webmentions__reposts { }
+.webmentions__bookmarks { }
+
+/* Replies section */
+.webmentions__replies { }
+.webmentions__replies-heading { }
+
+/* Individual reply card */
+.webmention__reply { }
+.webmention__author { }
+.webmention__avatar { }        /* circular avatar img */
+.webmention__author-name { }   /* linked name */
+.webmention__date { }
+.webmention__content { }
+```
+
+The count pills include a `title` attribute (e.g. `title="2 likes"`) for native browser tooltip text on hover.
 
 ---
 
