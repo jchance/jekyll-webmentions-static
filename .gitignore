@@ -1,0 +1,6 @@
+*.gem
+.bundle/
+Gemfile.lock
+vendor/
+_webmentions_cache.json
+.DS_Store
