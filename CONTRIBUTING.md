@@ -14,7 +14,7 @@ Please [open an issue](https://github.com/jchance/jekyll-webmentions-static/issu
 1. Fork the repository and create a feature branch.
 2. Run the test suite before and after your changes:
    ```
-   bundle exec ruby -Ilib test/webmentions_test.rb
+   bundle exec rake
    ```
 3. Add tests for any new behaviour.
 4. Open a pull request with a clear description of what changed and why.

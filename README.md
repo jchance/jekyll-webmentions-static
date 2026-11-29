@@ -11,10 +11,12 @@ Fetch and render [Webmention.io](https://webmention.io) mentions as static HTML 
 
 During `jekyll build`, the plugin:
 
-1. Fetches all webmentions for your domain from the Webmention.io API.
+1. Fetches all webmentions for your domain from the Webmention.io API, 100 at a time, paging until it has them all.
 2. Groups them by target URL and stores them in `site.data["webmentions"]`.
-3. Injects matching mentions into each post's `page.webmentions` array.
+3. Matches each mention to a page (ignoring `http` vs `https`, `www.`, trailing slashes and `baseurl`) and sets `page.webmentions` on every post, collection document and page that has output.
 4. Caches the API response locally so repeated builds don't hammer the API.
+
+If Webmention.io is down or slow, the build carries on. The plugin falls back to the last cache file, even a stale one, and logs that it did.
 
 ---
 
@@ -62,7 +64,9 @@ webmentions:
 export WEBMENTION_TOKEN=your-token-here
 ```
 
-The environment variable always takes precedence over the config file value. This keeps secrets out of version control.
+The environment variable always takes precedence over the config file value. This keeps secrets out of version control. If the token comes from `_config.yml`, the plugin logs a warning (once per build).
+
+The token is sent in an `Authorization: Bearer` header and is never written to the build log or the cache file.
 
 ### Add the `rel="webmention"` link to your `<head>`
 
@@ -85,7 +89,9 @@ Place `{% webmentions %}` anywhere in a post or page layout to render a minimal,
 {% webmentions %}
 ```
 
-This renders likes, reposts, and bookmarks as counts, and replies as individual cards with author name, avatar, and content.
+This renders likes, reposts, and bookmarks as counts, replies as individual cards with author name, avatar, and content, and plain `mention-of` links as a short list of the pages that mention yours (the first 20, then "and N more"). If a page has nothing to show, the tag renders nothing at all.
+
+Every link and image URL must be `http` or `https`. Anything else (`javascript:`, `data:` and so on) is dropped, and the author's name is shown as plain text. Outbound links get `rel="nofollow ugc noopener"`.
 
 ### Option 2 — Manual template with `page.webmentions`
 
@@ -94,11 +100,11 @@ For full control over markup, iterate over `page.webmentions` directly:
 ```liquid
 {% if page.webmentions %}
   <section class="webmentions">
-    {% assign likes   = page.webmentions | where: "type", "like-of" %}
-    {% assign replies = page.webmentions | where: "type", "in-reply-to" %}
+    {% assign likes   = page.webmentions | where: "wm-property", "like-of" %}
+    {% assign replies = page.webmentions | where: "wm-property", "in-reply-to" %}
 
     {% if likes.size > 0 %}
-      <p>{{ likes.size }} like{{ likes.size | plural: "", "s" }}</p>
+      <p>{{ likes.size }} like{% if likes.size != 1 %}s{% endif %}</p>
     {% endif %}
 
     {% for mention in replies %}
@@ -122,11 +128,15 @@ The full hash is available at `site.data.webmentions`:
 {% assign mentions = site.data.webmentions[page.url | prepend: site.url] %}
 ```
 
+The keys are the target URLs exactly as Webmention.io reports them, so this lookup only works when they match your page URL character for character. `page.webmentions` is more forgiving, because the plugin normalizes both sides before matching.
+
 ---
 
 ## Caching
 
-The plugin writes fetched data to `_webmentions_cache.json` in your site source directory. Subsequent builds within the TTL window (default: 1 hour) read from this file instead of calling the API.
+The plugin writes fetched data to `_webmentions_cache.json` in your site source directory, along with the domain it was fetched for. Subsequent builds within the TTL window (default: 1 hour) read from this file instead of calling the API. If you change `url` in `_config.yml`, the old cache is ignored.
+
+If a fetch fails (network error, timeout, HTTP error or a bad response), the plugin uses the cache even when it's older than the TTL. Requests time out after 10 seconds. Cache files written by 0.1.x are in an older format and are refetched once.
 
 **Add the cache file to your `.gitignore`:**
 
@@ -169,13 +179,16 @@ Adjust the cron interval to taste — daily (`0 0 * * *`) is reasonable for most
 
 ## Webmention types
 
-| `type`          | Meaning                          |
+Webmention.io gives every entry `type: "entry"`. The kind of mention is in `wm-property`:
+
+| `wm-property`   | Meaning                          |
 |-----------------|----------------------------------|
 | `like-of`       | Someone liked your post          |
 | `repost-of`     | Someone reposted / boosted it    |
 | `in-reply-to`   | A reply with content             |
 | `bookmark-of`   | Someone bookmarked it            |
 | `mention-of`    | A generic link mention           |
+| `rsvp`          | An RSVP (available in `page.webmentions`, not rendered by the tag) |
 
 ---
 
@@ -193,6 +206,12 @@ The `{% webmentions %}` tag outputs unstyled semantic HTML. All elements use BEM
 .webmentions__reposts { }
 .webmentions__bookmarks { }
 
+/* Plain "mentioned on" link list */
+.webmentions__mentions { }
+.webmentions__mentions-heading { }
+.webmentions__mentions-list { }
+.webmentions__mentions-more { }
+
 /* Replies section */
 .webmentions__replies { }
 .webmentions__replies-heading { }
@@ -201,7 +220,7 @@ The `{% webmentions %}` tag outputs unstyled semantic HTML. All elements use BEM
 .webmention__reply { }
 .webmention__author { }
 .webmention__avatar { }        /* circular avatar img */
-.webmention__author-name { }   /* linked name */
+.webmention__author-name { }   /* name, linked when the URL is safe */
 .webmention__date { }
 .webmention__content { }
 ```
@@ -212,7 +231,7 @@ The count pills include a `title` attribute (e.g. `title="2 likes"`) for native 
 
 ## Requirements
 
-- Ruby >= 2.7
+- Ruby >= 3.0
 - Jekyll >= 4.0
 - No additional gems required — uses Ruby's built-in `net/http`
 

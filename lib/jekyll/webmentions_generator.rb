@@ -1,27 +1,49 @@
 require "jekyll"
 require_relative "../jekyll-webmentions-static/fetcher"
+require_relative "../jekyll-webmentions-static/url_helpers"
 
 module Jekyll
+  module WebmentionsStatic
+    @config_token_warned = false
+
+    class << self
+      def warn_config_token_once
+        return if @config_token_warned
+
+        @config_token_warned = true
+        Jekyll.logger.warn "Webmentions:", "Using the token from _config.yml. Set the WEBMENTION_TOKEN " \
+                                           "environment variable instead so the token stays out of version control."
+      end
+
+      def reset_token_warning!
+        @config_token_warned = false
+      end
+    end
+  end
+
   class WebmentionsGenerator < Jekyll::Generator
     safe true
     priority :low
 
     def generate(site)
-      token = resolve_token(site)
+      token, from_env = resolve_token(site)
 
-      if token.nil? || token.strip.empty?
+      if token.nil? || token.empty?
         Jekyll.logger.info "Webmentions:", "No token configured — skipping"
         return
       end
 
-      domain = extract_domain(site.config["url"])
+      Jekyll::WebmentionsStatic.warn_config_token_once unless from_env
 
-      if domain.nil? || domain.empty?
+      domain = Jekyll::WebmentionsStatic::UrlHelpers.host_of(site.config["url"])
+
+      if domain.nil?
         Jekyll.logger.warn "Webmentions:", "site.url not set — skipping"
         return
       end
 
-      cfg       = site.config.fetch("webmentions", {})
+      cfg       = site.config["webmentions"]
+      cfg       = {} unless cfg.is_a?(Hash)
       cache     = cfg.fetch("cache", true)
       cache_ttl = cfg.fetch("cache_ttl", Jekyll::WebmentionsStatic::Fetcher::DEFAULT_TTL)
 
@@ -37,7 +59,7 @@ module Jekyll
 
       site.data["webmentions"] = grouped
 
-      inject_into_posts(site, grouped)
+      inject_mentions(site, grouped)
 
       total = grouped.values.sum(&:length)
       Jekyll.logger.info "Webmentions:", "Loaded #{total} mention(s) across #{grouped.keys.length} URL(s)"
@@ -45,29 +67,41 @@ module Jekyll
 
     private
 
+    # Returns [token, from_env].
     def resolve_token(site)
-      env_token = ENV["WEBMENTION_TOKEN"]
-      return env_token unless env_token.nil? || env_token.strip.empty?
+      env_token = ENV["WEBMENTION_TOKEN"].to_s.strip
+      return [env_token, true] unless env_token.empty?
 
-      site.config.dig("webmentions", "token")
+      cfg = site.config["webmentions"]
+      cfg_token = cfg.is_a?(Hash) ? cfg["token"].to_s.strip : ""
+      [cfg_token, false]
     end
 
-    def extract_domain(url)
-      return nil if url.nil? || url.strip.empty?
+    # Adds page.webmentions to every document (posts and other collections)
+    # and page that has output and whose URL matches a mention target.
+    def inject_mentions(site, grouped)
+      helpers = Jekyll::WebmentionsStatic::UrlHelpers
+      index   = Hash.new { |h, k| h[k] = [] }
+      grouped.each { |target, mentions| index[helpers.normalize(target)].concat(mentions) }
 
-      url.strip
-         .sub(%r{\Ahttps?://}, "")
-         .sub(%r{/+\z}, "")
-    end
+      site_url = site.config["url"].to_s.sub(%r{/+\z}, "")
+      baseurl  = site.config["baseurl"].to_s.strip.gsub(%r{\A/+|/+\z}, "")
+      baseurl  = baseurl.empty? ? "" : "/#{baseurl}"
 
-    def inject_into_posts(site, grouped)
-      base_url = site.config["url"].to_s.sub(%r{/+\z}, "")
+      targets = Array(site.documents).select { |d| document_written?(d) } + Array(site.pages)
+      targets.each do |item|
+        path = item.url.to_s
+        next if path.empty?
 
-      site.posts.docs.each do |post|
-        full_url = base_url + post.url
-        mentions = grouped[full_url]
-        post.data["webmentions"] = mentions if mentions
+        # Jekyll's url omits baseurl, but accept either form.
+        keys = ["#{site_url}#{baseurl}#{path}", "#{site_url}#{path}"].map { |u| helpers.normalize(u) }.uniq
+        mentions = keys.flat_map { |k| index.key?(k) ? index[k] : [] }
+        item.data["webmentions"] = mentions unless mentions.empty?
       end
+    end
+
+    def document_written?(doc)
+      doc.respond_to?(:write?) ? doc.write? : true
     end
   end
 end
