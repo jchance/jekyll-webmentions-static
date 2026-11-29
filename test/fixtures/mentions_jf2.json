@@ -1,0 +1,146 @@
+{
+  "type": "feed",
+  "name": "Webmentions",
+  "children": [
+    {
+      "type": "entry",
+      "author": {
+        "type": "card",
+        "name": "Andrew",
+        "photo": "https://cdn.bsky.app/img/avatar/plain/did:plc:nrie2otgmkvz55ojx6i3agwk/bafkreibc4txsvnibt5ttut7s45eg7vlcg4uoyhkkq4e32vlxb6wwx6m6si",
+        "url": "https://bsky.app/profile/bikesnacks.bsky.social"
+      },
+      "url": "https://bsky.app/profile/bikesnacks.bsky.social/post/3n36bq3zu3c22",
+      "published": "2026-11-25T23:09:43+00:00",
+      "wm-received": "2026-11-26T03:49:15Z",
+      "wm-id": 2057576,
+      "wm-target": "https://indieweb.org/",
+      "wm-protocol": "webmention",
+      "content": {
+        "content-type": "text/html",
+        "text": "Just remembered this gem of speculative fiction from '07 set in the far off future of... 2017\n\nwww.wired.com/2007/06/local/"
+      },
+      "in-reply-to": "https://indieweb.org/",
+      "wm-property": "in-reply-to",
+      "wm-private": false
+    },
+    {
+      "type": "entry",
+      "author": {
+        "type": "card",
+        "name": "Andrew",
+        "photo": "https://cdn.bsky.app/img/avatar/plain/did:plc:nrie2otgmkvz55ojx6i3agwk/bafkreibc4txsvnibt5ttut7s45eg7vlcg4uoyhkkq4e32vlxb6wwx6m6si",
+        "url": "https://bsky.app/profile/bikesnacks.bsky.social"
+      },
+      "url": "https://bsky.app/profile/bikesnacks.bsky.social/post/3n36bmtbokc22",
+      "published": "2026-11-25T23:07:53+00:00",
+      "wm-received": "2026-11-26T03:49:14Z",
+      "wm-id": 2057575,
+      "wm-target": "https://indieweb.org/",
+      "wm-protocol": "webmention",
+      "content": {
+        "content-type": "text/html",
+        "text": "Yeah guess I was off by ~5 years.  I remember him writing about the evils of the DMCA on boingboing and in WIRED and my brain just auto filled '99\n\nSomewhere in the  between the passage of the DMCA (9"
+      },
+      "in-reply-to": "https://indieweb.org/",
+      "wm-property": "in-reply-to",
+      "wm-private": false
+    },
+    {
+      "type": "entry",
+      "author": {
+        "type": "card",
+        "name": "Jane Doe",
+        "photo": "https://avatars.webmention.io/pi.toby3d.me/c86a5027d03a20ad595ab1b3586eb8cac2dc74dfeee195a36321488f595f6e3b.jpg",
+        "url": "https://jane.example/"
+      },
+      "url": "https://pi.toby3d.me/style/examples/",
+      "published": "2026-05-06T10:20:00",
+      "wm-received": "2026-11-24T06:59:52Z",
+      "wm-id": 2057028,
+      "wm-target": "https://indieweb.org/",
+      "wm-protocol": "webmention",
+      "name": "Examples",
+      "summary": {
+        "content-type": "text/plain",
+        "value": "Every hook this site claims, rendered by the hook that draws it, on one page."
+      },
+      "content": {
+        "content-type": "text/html",
+        "text": "This page is the gallery: each example below is produced by the engine that serves it, so what you read is the\nhook's own output rather than a picture of it. If a hook stops working, this page is what"
+      },
+      "mention-of": "https://indieweb.org/",
+      "wm-property": "mention-of",
+      "wm-private": false,
+      "rels": {
+        "canonical": "https://pi.toby3d.me/style/examples/"
+      }
+    },
+    {
+      "type": "entry",
+      "author": {
+        "type": "card",
+        "name": "Jane Doe",
+        "photo": "https://8657973663c288.app.lhr.life/photo/photo.jpg",
+        "url": "https://jane.example/"
+      },
+      "url": "https://8657973663c288.app.lhr.life/style/examples/",
+      "published": "2026-05-06T10:20:00",
+      "wm-received": "2026-11-24T05:20:58Z",
+      "wm-id": 2056967,
+      "wm-target": "https://indieweb.org/",
+      "wm-protocol": "webmention",
+      "name": "Examples",
+      "summary": {
+        "content-type": "text/plain",
+        "value": "Every hook this site claims, rendered by the hook that draws it, on one page."
+      },
+      "content": {
+        "content-type": "text/html",
+        "text": "This page is the gallery: each example below is produced by the engine that serves it, so what you read is the\nhook's own output rather than a picture of it. If a hook stops working, this page is what"
+      },
+      "mention-of": "https://indieweb.org/",
+      "wm-property": "mention-of",
+      "wm-private": false,
+      "rels": {
+        "canonical": "https://8657973663c288.app.lhr.life/style/examples/"
+      }
+    },
+    {
+      "type": "entry",
+      "author": {
+        "type": "card",
+        "name": "Jane Doe",
+        "photo": "https://8c62f034a2985e.app.lhr.life/photo/photo.jpg",
+        "url": "https://jane.example/"
+      },
+      "url": "https://8c62f034a2985e.app.lhr.life/style/examples/",
+      "published": "2026-05-06T10:20:00",
+      "wm-received": "2026-11-24T05:05:14Z",
+      "wm-id": 2056960,
+      "wm-target": "https://indieweb.org/",
+      "wm-protocol": "webmention",
+      "name": "Examples",
+      "summary": {
+        "content-type": "text/plain",
+        "value": "Every hook this site claims, rendered by the hook that draws it, on one page."
+      },
+      "content": {
+        "content-type": "text/html",
+        "text": "This page is the gallery: each example below is produced by the engine that serves it, so what you read is the\nhook's own output rather than a picture of it. If a hook stops working, this page is what"
+      },
+      "mention-of": "https://indieweb.org/",
+      "wm-property": "mention-of",
+      "wm-private": false,
+      "rels": {
+        "canonical": "https://8c62f034a2985e.app.lhr.life/style/examples/"
+      }
+    }
+  ],
+  "paging": {
+    "per-page": 5,
+    "page": 0,
+    "total": 1724,
+    "total-pages": 345
+  }
+}
