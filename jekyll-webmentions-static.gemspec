@@ -8,7 +8,7 @@ Gem::Specification.new do |spec|
   spec.summary       = "Fetch and render Webmention.io mentions as static HTML at Jekyll build time."
   spec.description   = <<~DESC
     jekyll-webmentions-static fetches Webmention.io mentions during Jekyll build
-    and injects them as static data into site.data["webmentions"] keyed by post URL.
+    and injects them as static data into site.data["webmentions"] and into page.webmentions.
     No JavaScript, no runtime API calls — pure static HTML.
   DESC
   spec.homepage      = "https://github.com/jchance/jekyll-webmentions-static"
