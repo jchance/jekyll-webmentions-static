@@ -159,3 +159,53 @@ class FakeHTTP
     URI.decode_www_form(req.uri.query.to_s).to_h
   end
 end
+
+# Minimal site/document stubs --------------------------------------------------
+class FakePosts
+  attr_accessor :docs
+
+  def initialize(docs)
+    @docs = docs
+  end
+end
+
+class FakePost
+  attr_accessor :url, :data
+
+  def initialize(url, write: true)
+    @url   = url
+    @data  = {}
+    @write = write
+  end
+
+  def write?
+    @write
+  end
+end
+
+class FakePage
+  attr_accessor :url, :data
+
+  def initialize(url)
+    @url  = url
+    @data = {}
+  end
+end
+
+class FakeSite
+  attr_accessor :data, :config, :source, :posts, :documents, :pages
+
+  def initialize(config = {})
+    @data      = {}
+    @config    = { "url" => "https://example.com" }.merge(config)
+    @source    = Dir.pwd
+    @posts     = FakePosts.new([])
+    @documents = nil
+    @pages     = []
+  end
+
+  # Like Jekyll: documents include posts plus other collections.
+  def documents
+    @documents || @posts.docs
+  end
+end

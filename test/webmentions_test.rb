@@ -97,35 +97,6 @@ end
 # Generator tests (stubbed fetcher)
 # ---------------------------------------------------------------------------
 
-# Minimal site/post stubs
-class FakeSite
-  attr_accessor :data, :config, :source, :posts
-
-  def initialize(config = {})
-    @data   = {}
-    @config = { "url" => "https://example.com" }.merge(config)
-    @source = Dir.pwd
-    @posts  = FakePosts.new([])
-  end
-end
-
-class FakePosts
-  attr_accessor :docs
-
-  def initialize(docs)
-    @docs = docs
-  end
-end
-
-class FakePost
-  attr_accessor :url, :data
-
-  def initialize(url)
-    @url  = url
-    @data = {}
-  end
-end
-
 class GeneratorTest < Minitest::Test
   def generator
     Jekyll::WebmentionsGenerator.new
