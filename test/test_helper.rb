@@ -78,3 +78,84 @@ SAMPLE_ITEMS = [
   }
 ].freeze
 
+
+# ---------------------------------------------------------------------------
+# Shared helpers
+# ---------------------------------------------------------------------------
+require "tmpdir"
+require "net/http"
+
+FIXTURE_DIR = File.expand_path("fixtures", __dir__)
+
+def load_fixture(name)
+  JSON.parse(File.read(File.join(FIXTURE_DIR, name), encoding: "UTF-8"))
+end
+
+# Collects log lines so tests can assert on (and against) what gets logged.
+class CaptureLogger
+  attr_reader :lines
+
+  def initialize
+    @lines = []
+  end
+
+  %i[info warn error debug].each do |level|
+    define_method(level) { |prog, msg = nil| @lines << [level, "#{prog} #{msg}"] }
+  end
+
+  def text
+    @lines.map(&:last).join("\n")
+  end
+
+  def warnings
+    @lines.select { |l, _| l == :warn }.map(&:last)
+  end
+end
+
+def with_logger(logger)
+  Jekyll.stub(:logger, logger) { yield }
+end
+
+# Fakes Net::HTTP.start: yields an object whose #request returns the queued
+# responses in order (a response may also be an exception to raise).
+class FakeHTTP
+  attr_reader :requests, :start_args
+
+  def initialize(responses)
+    @responses  = responses.dup
+    @requests   = []
+    @start_args = nil
+  end
+
+  def request(req)
+    @requests << req
+    r = @responses.shift || raise("FakeHTTP: no response queued")
+    raise r if r.is_a?(Exception)
+    r
+  end
+
+  def install
+    me = self
+    ->(host, port, **opts, &blk) do
+      me.instance_variable_set(:@start_args, [host, port, opts])
+      blk.call(me)
+    end
+  end
+
+  def self.json_response(body, code: "200", klass: Net::HTTPOK)
+    r = klass.new("1.1", code, "x")
+    str = body.is_a?(String) ? body : JSON.generate(body)
+    r.define_singleton_method(:body) { str }
+    r
+  end
+
+  def self.feed(children, page: 0, per_page: 100, total_pages: nil)
+    paging = { "per-page" => per_page, "page" => page }
+    paging["total-pages"] = total_pages if total_pages
+    json_response({ "type" => "feed", "name" => "Webmentions", "children" => children, "paging" => paging })
+  end
+
+  def self.query(req)
+    URI.decode_www_form(req.uri.query.to_s).to_h
+  end
+end

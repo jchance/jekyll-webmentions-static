@@ -94,58 +94,6 @@ class FetcherGroupingTest < Minitest::Test
 end
 
 # ---------------------------------------------------------------------------
-# Fetcher HTTP / caching tests (stub Net::HTTP)
-# ---------------------------------------------------------------------------
-class FetcherHTTPTest < Minitest::Test
-  def make_fetcher(cache: false, site_source: Dir.pwd)
-    Jekyll::WebmentionsStatic::Fetcher.new(
-      token:       "test-token",
-      domain:      "example.com",
-      site_source: site_source,
-      cache:       cache,
-      cache_ttl:   3600
-    )
-  end
-
-  def stub_http_success(items)
-    body = JSON.generate({ "items" => items })
-    response = Net::HTTPSuccess.new("1.1", "200", "OK")
-    response.define_singleton_method(:body) { body }
-    Net::HTTP.stub(:get_response, response) { yield }
-  end
-
-  def stub_http_error(code = "500")
-    response = Net::HTTPServerError.new("1.1", code, "Error")
-    Net::HTTP.stub(:get_response, response) { yield }
-  end
-
-  def test_fetch_returns_grouped_hash_on_success
-    fetcher = make_fetcher
-    stub_http_success(SAMPLE_ITEMS) do
-      result = fetcher.fetch_and_group
-      assert_instance_of Hash, result
-      assert result.key?("https://example.com/post-a/")
-    end
-  end
-
-  def test_http_error_returns_empty_hash
-    fetcher = make_fetcher
-    stub_http_error do
-      result = fetcher.fetch_and_group
-      assert_equal({}, result)
-    end
-  end
-
-  def test_network_exception_returns_empty_hash
-    fetcher = make_fetcher
-    Net::HTTP.stub(:get_response, ->(_) { raise SocketError, "failed to connect" }) do
-      result = fetcher.fetch_and_group
-      assert_equal({}, result)
-    end
-  end
-end
-
-# ---------------------------------------------------------------------------
 # Generator tests (stubbed fetcher)
 # ---------------------------------------------------------------------------
 
